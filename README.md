@@ -1,84 +1,42 @@
 # genmusic-front
 
-## Description
-
-Genmusic is an open-source project under development that aims to generate personalized Spotify playlists based on user-described emotions.
+Web client for GenMusic: describe how you feel and get a Spotify playlist that
+matches it. The API lives in
+[genmusic-back](https://github.com/vitucordeiro/genmusic-back).
 
 ## Features
 
-* AI Playlist Generation: Leverages artificial intelligence to create Spotify playlists tailored to user input.
-* Emotion-Based Music Discovery: Users can describe their desired mood or emotion, and the application will generate a playlist to match.
-* Spotify Integration: Seamlessly connects with user Spotify accounts to create and populate playlists.
+- **Mood to playlist.** The user writes a mood or emotion and the back end asks
+  an LLM to build a matching playlist.
+- **Spotify integration.** Connects to the user's Spotify account to create and
+  fill the playlist.
+- **Accounts.** Sign-in with Clerk. A Clerk webhook (`user.created`) syncs new
+  users into MongoDB, so the app keeps its own user record.
 
-## Getting Started
+## Stack
 
-### Prerequisites
+Next.js, TypeScript, Clerk, Prisma, MongoDB.
 
-* [Node.js and npm (or yarn/pnpm/bun) installed on your system.]
-* [A MongoDB account and database (if you're using Prisma).]
-* [A Clerk account and a configured application.]
+## Running locally
 
-### Installation
+Prerequisites: Node.js, a MongoDB database and a Clerk application.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/vitucordeiro/genmusic-front
-   ```
-2. Navigate to the project directory:
-  ```bash
-    cd genmusic-front 
-  ```
-3. Install dependencies:
-  ```bash
-    npm install
-  ```
-### Configuration
+```bash
+git clone https://github.com/vitucordeiro/genmusic-front
+cd genmusic-front
+npm install
+cp .env.example .env   # fill DATABASE_URL and the Clerk keys
+npx prisma generate
+npm run dev
+```
 
-1. Set up your `.env`file based on the example provided in .env.example. You'll need to include:
-  * `DATABASE_URL`: Your MongoDB connection string.
-  * [Other environment variables required by your application and Clerk.]
-2. Configure your Clerk application and webhooks as described in the "Webhooks" section below.
+### Clerk webhook in development
 
-### Webhooks
+Clerk needs a public URL to deliver webhooks. Expose the dev server with ngrok:
 
-This application uses Clerk webhooks to sync new users to MongoDB. To configure them:
-1. Set up ngrok to expose your local development server -> Visit Ngrok Doc
-2. In your Clerk dashboard, navigate to your application's webhook settings.
-3. Add a new webhook for the user.created event (or any other relevant events) and use the ngrok URL as the webhook URL.
-4. Initialize Webhook on terminal
-  ```bash
-  ngrox http --domain=<your-custom-domain-from-ngrok> localhost:<PORT>
-  ```
+```bash
+ngrok http --domain=<your-ngrok-domain> localhost:<PORT>
+```
 
-### Prisma Setup
-
-This project uses Prisma as the ORM for database interactions.
-1. Initialize Prisma:
-  ```bash 
-  npx prisma init
-  ```
-2. Configure your prisma schema in `prisma/schema.prisma`:
-  ```prisma
-  generator client {
-    provider = "prisma-client-js"
-  }
-
-  datasource db {
-    provider = "mongodb"
-    url      = env("DATABASE_URL")
-  }
-  ```
-  3. Generate the Prisma Client:
-  ```bash
-  npx prisma generate
-  ```
-### Running the development server
-  ```bash
-    npm run dev
-    # or
-    yarn dev
-    # or
-    pnpm dev
-    # or
-    bun dev
-  ```
+Then add a webhook for `user.created` in the Clerk dashboard pointing to that
+URL.
